@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b7a55">
+<meta name="color-scheme" content="light dark">
+<title>Hızlı WhatsApp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f1f4ef;
+  --surface: #ffffff;
+  --ink: #14231c;
+  --muted: #5a6b61;
+  --line: #d6ddd7;
+  --accent: #0b7a55;
+  --accent-ink: #ffffff;
+  --chip: #e5eee8;
+  --danger: #b3261e;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1613; --surface: #16211c; --ink: #e8f0ea; --muted: #94a89d;
+    --line: #27372e; --accent: #3ccf91; --accent-ink: #05281a; --chip: #1e2d26;
+    --danger: #ff8a80;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.45;
+  padding-top: max(20px, env(safe-area-inset-top, 0px));
+  padding-bottom: max(40px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+h2 { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.note { margin: 0; font-size: 0.85rem; color: var(--muted); }
+header { display: flex; flex-direction: column; gap: 4px; }
+
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--chip); padding: 4px; border-radius: 12px; }
+.tabs button {
+  font: inherit; font-weight: 700; min-height: 44px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--muted); cursor: pointer;
+}
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.badge { font-family: var(--font-num); font-size: 0.8rem; margin-left: 6px; color: var(--accent); }
+
+section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+[hidden] { display: none !important; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+label { font-weight: 700; font-size: 0.9rem; }
+.opt { font-weight: 400; color: var(--muted); font-size: 0.8rem; margin-left: 6px; }
+input[type="text"], input[type="tel"], input[type="search"], textarea {
+  font: inherit; width: 100%; min-height: 46px; padding: 10px 12px;
+  background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px;
+}
+textarea { resize: vertical; min-height: 84px; }
+#msg { min-height: 110px; }
+.hint { margin: 0; min-height: 1.3em; font-size: 0.85rem; color: var(--muted); }
+.hint.bad { color: var(--danger); }
+.row-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sel-cnt { font-family: var(--font-num); font-size: 0.85rem; color: var(--accent); font-weight: 700; }
+
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.tpls { display: flex; flex-direction: column; gap: 8px; }
+.tpl-row { display: flex; gap: 8px; align-items: stretch; min-width: 0; }
+.tpl {
+  flex: 1; min-width: 0; text-align: left; font: inherit; font-size: 0.95rem; cursor: pointer;
+  padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+}
+.tpl[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--chip); }
+.x { flex: none; width: 56px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--danger); font: inherit; font-weight: 800; cursor: pointer; }
+
+.btn-ghost, .link {
+  font: inherit; font-weight: 700; min-height: 44px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer;
+}
+.link { min-height: 36px; border: 0; color: var(--accent); padding: 0 4px; }
+.go {
+  display: flex; align-items: center; justify-content: center; text-align: center; min-height: 58px; padding: 8px 14px;
+  border-radius: 14px; background: var(--accent); color: var(--accent-ink);
+  font-weight: 800; font-size: 1.05rem; text-decoration: none; overflow-wrap: anywhere;
+}
+.go[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
+
+.rlist { max-height: 340px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.rc { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 54px; border-bottom: 1px solid var(--line); cursor: pointer; min-width: 0; }
+.rc:last-child { border-bottom: 0; }
+.rc input { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
+.w { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.w b { overflow-wrap: anywhere; font-weight: 700; }
+.w span { font-family: var(--font-num); font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+.pill { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--chip); color: var(--muted); white-space: nowrap; }
+.pill.done { background: var(--accent); color: var(--accent-ink); }
+.empty { text-align: center; color: var(--muted); padding: 22px 12px; font-size: 0.9rem; }
+
+.q { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); min-width: 0; flex-wrap: wrap; }
+.q:last-child { border-bottom: 0; }
+.q input[type="text"] { flex: 1 1 160px; min-height: 42px; }
+.q .num { font-family: var(--font-num); font-size: 0.9rem; flex: 1 1 100%; color: var(--muted); }
+.q .del { min-height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--danger); font: inherit; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Hızlı WhatsApp</h1>
+    <p class="note">Kayıtlar bu cihazın tarayıcısında tutuluyor.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Bölümler">
+    <button id="tabSend" role="tab" aria-selected="true" aria-controls="viewSend">Gönder</button>
+    <button id="tabNums" role="tab" aria-selected="false" aria-controls="viewNums">Numaralar<span class="badge" id="cnt"></span></button>
+  </nav>
+
+  <section id="viewSend" role="tabpanel">
+    <div class="card">
+      <div class="row-h"><h2>Alıcılar</h2><span class="sel-cnt" id="selCnt"></span></div>
+      <label for="add">Numara ekle <span class="opt">bir ya da çok, her satıra bir numara</span></label>
+      <textarea id="add" placeholder="0532 123 45 67, Mehmet Usta&#10;0541 765 43 21"></textarea>
+      <button class="btn-ghost" id="addBtn" type="button">Ekle ve seç</button>
+      <p class="hint" id="addInfo"></p>
+      <input id="q" type="search" placeholder="Kayıtlı numaralarda ara" autocomplete="off" aria-label="Kayıtlı numaralarda ara">
+      <div class="row2">
+        <button class="btn-ghost" id="selAll" type="button">Tümünü seç</button>
+        <button class="btn-ghost" id="selNone" type="button">Seçimi temizle</button>
+      </div>
+      <div class="rlist" id="rec"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-h">
+        <h2>Hazır mesajlar</h2>
+        <button class="link" id="delMode" type="button">Düzenle</button>
+      </div>
+      <div class="tpls" id="tpls"></div>
+      <label for="msg">Gönderilecek mesaj</label>
+      <textarea id="msg" placeholder="Hazır mesaj seç ya da kendin yaz. {isim} yazarsan her kişinin adı oraya gelir."></textarea>
+      <button class="btn-ghost" id="saveTpl" type="button">Bu metni hazır mesaj olarak kaydet</button>
+    </div>
+
+    <a class="go" id="go" href="#" target="_blank" rel="noopener" aria-disabled="true">Alıcı seç</a>
+    <div class="row-h"><span class="note" id="prog"></span><button class="link" id="resetRound" type="button" hidden>Turu sıfırla</button></div>
+    <p class="note">Düğmeye basınca sıradaki kişinin sohbeti mesaj yazılı olarak WhatsApp'ta açılır. Gönder'e basıp geri dönersin, bir sonraki kişi hazır bekler. Açtığın numaralar kayıtlarda durur.</p>
+  </section>
+
+  <section id="viewNums" role="tabpanel" hidden>
+    <div class="card">
+      <label for="add2">Numara ekle <span class="opt">her satıra bir numara, yanına isim yazabilirsin</span></label>
+      <textarea id="add2" placeholder="0532 123 45 67, Mehmet Usta&#10;0541 765 43 21"></textarea>
+      <button class="btn-ghost" id="addBtn2" type="button">Kayıtlara ekle</button>
+      <button class="btn-ghost" id="copyBtn" type="button">Listeyi kopyala (yedek)</button>
+      <p class="hint" id="addInfo2"></p>
+    </div>
+    <input id="q2" type="search" placeholder="Ara: numara ya da isim" autocomplete="off" aria-label="Kayıtlarda ara">
+    <div class="card" id="recs"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var KEY = "hizli-whatsapp-v1";
+  var DEFAULT_TPL = [
+    { id: "d1", t: "Merhaba {isim}, teklifiniz için dönüş yapıyorum. Müsait olduğunuzda yazabilir misiniz?" },
+    { id: "d2", t: "Merhaba {isim}, keşif için hangi gün ve saat size uygun olur?" },
+    { id: "d3", t: "Merhaba {isim}, çalışmalarımız tamamlandı. Kontrol için ne zaman müsaitsiniz?" },
+    { id: "d4", t: "Teşekkürler, iyi çalışmalar dilerim." }
+  ];
+  var MAX_REC = 2000;
+  var state = { archive: [], templates: DEFAULT_TPL.slice(), sel: [], done: {} };
+  var delMode = false, selTpl = null, armed = null, curNext = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
+
+  /* ---------- numara ---------- */
+  function norm(raw) {
+    var d = String(raw || "").replace(/\D/g, "");
+    if (!d) return "";
+    if (d.indexOf("00") === 0) d = d.slice(2);
+    else if (d[0] === "0") d = "90" + d.slice(1);
+    else if (d.length === 10 && d[0] === "5") d = "90" + d;
+    return d;
+  }
+  function valid(d) {
+    if (!d || d.length < 11 || d.length > 15) return false;
+    if (d.indexOf("90") === 0 && d.length !== 12) return false;
+    return true;
+  }
+  function fmt(d) {
+    if (d.indexOf("90") === 0 && d.length === 12)
+      return "+90 " + d.slice(2, 5) + " " + d.slice(5, 8) + " " + d.slice(8, 10) + " " + d.slice(10);
+    return "+" + d;
+  }
+  function link(d, text) {
+    return "https://wa.me/" + d + (text ? "?text=" + encodeURIComponent(text) : "");
+  }
+  function when(ts) {
+    try {
+      return new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(ts));
+    } catch (e) { return ""; }
+  }
+  function personalize(t, name) {
+    return String(t || "").replace(/\s*\{isim\}/gi, name ? " " + name : "").trim();
+  }
+  function find(n) {
+    for (var i = 0; i < state.archive.length; i++) if (state.archive[i].n === n) return state.archive[i];
+    return null;
+  }
+  function parseList(raw) {
+    var out = [], seen = {}, bad = 0;
+    String(raw || "").split(/\r?\n/).forEach(function (line) {
+      line = line.trim();
+      if (!line) return;
+      var m = line.match(/\+?\d[\d\s().\-]{7,}\d/);
+      if (!m) { bad++; return; }
+      var d = norm(m[0]);
+      if (!valid(d)) { bad++; return; }
+      if (seen[d]) return;
+      seen[d] = 1;
+      var name = line.replace(m[0], " ").replace(/^[\s,;:|\-]+|[\s,;:|\-]+$/g, "").replace(/\s+/g, " ");
+      out.push({ n: d, name: name.slice(0, 60) });
+    });
+    return { items: out, bad: bad };
+  }
+
+  /* ---------- kayıt (tarayıcıda) ---------- */
+  function loadLocal() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (s && Array.isArray(s.archive)) state.archive = s.archive;
+      if (s && Array.isArray(s.templates) && s.templates.length) state.templates = s.templates;
+      if (s && Array.isArray(s.sel)) state.sel = s.sel;
+      if (s && s.done && typeof s.done === "object") state.done = s.done;
+    } catch (e) {}
+  }
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ---------- numara ekleme ---------- */
+  function addNumbers(raw, select, infoEl) {
+    if (!String(raw || "").trim()) return false;
+    var r = parseList(raw), added = 0, existed = 0, now = Date.now();
+    r.items.forEach(function (it) {
+      var e = find(it.n);
+      if (e) {
+        existed++;
+        if (it.name) e.name = it.name;
+      } else {
+        state.archive.unshift({ n: it.n, name: it.name, count: 0, first: now });
+        added++;
+      }
+      if (select && state.sel.indexOf(it.n) < 0) state.sel.push(it.n);
+      if (select) delete state.done[it.n];
+    });
+    if (state.archive.length > MAX_REC) state.archive = state.archive.slice(0, MAX_REC);
+    persist();
+    var msg;
+    if (!r.items.length) msg = "Geçerli numara bulunamadı.";
+    else {
+      msg = added + " yeni numara kaydedildi";
+      if (existed) msg += ", " + existed + " tanesi zaten kayıtlıydı";
+      if (select) msg += " ve hepsi seçildi";
+      msg += ".";
+      if (r.bad) msg += " " + r.bad + " satır geçersiz olduğu için atlandı.";
+    }
+    infoEl.textContent = msg;
+    infoEl.className = r.items.length ? "hint" : "hint bad";
+    renderAll();
+    return r.items.length > 0;
+  }
+
+  /* ---------- gönder sekmesi ---------- */
+  function visibleRecords(q) {
+    q = String(q || "").trim().toLowerCase();
+    var qd = q.replace(/\D/g, "");
+    return state.archive.filter(function (e) {
+      if (!q) return true;
+      return (e.name || "").toLowerCase().indexOf(q) > -1 || (qd && e.n.indexOf(qd) > -1);
+    });
+  }
+  function renderRecipients() {
+    var box = $("rec"), st = box.scrollTop;
+    box.textContent = "";
+    var rows = visibleRecords($("q").value);
+    if (!rows.length) {
+      box.appendChild(el("div", "empty", state.archive.length ? "Aramanla eşleşen numara yok." : "Henüz kayıtlı numara yok. Yukarıdan numara ekle."));
+      return;
+    }
+    rows.forEach(function (e) {
+      var lab = el("label", "rc");
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = state.sel.indexOf(e.n) > -1;
+      cb.addEventListener("change", function () {
+        var i = state.sel.indexOf(e.n);
+        if (cb.checked && i < 0) state.sel.push(e.n);
+        if (!cb.checked && i > -1) state.sel.splice(i, 1);
+        persist(); refreshGo();
+      });
+      lab.appendChild(cb);
+      var w = el("div", "w");
+      w.appendChild(el("b", "", e.name || fmt(e.n)));
+      w.appendChild(el("span", "", (e.name ? fmt(e.n) + " · " : "") + (e.count ? "son " + when(e.last) + ", " + e.count + " kez" : "henüz açılmadı")));
+      lab.appendChild(w);
+      if (state.done[e.n]) lab.appendChild(el("span", "pill done", "Açıldı"));
+      box.appendChild(lab);
+    });
+    box.scrollTop = st;
+  }
+  function renderTpls() {
+    var box = $("tpls");
+    box.textContent = "";
+    state.templates.forEach(function (tp) {
+      var row = el("div", "tpl-row");
+      var b = el("button", "tpl", tp.t);
+      b.type = "button";
+      b.setAttribute("aria-pressed", selTpl === tp.id ? "true" : "false");
+      b.addEventListener("click", function () {
+        selTpl = tp.id; $("msg").value = tp.t; renderTpls(); refreshGo();
+      });
+      row.appendChild(b);
+      if (delMode) {
+        var x = el("button", "x", "Sil");
+        x.type = "button";
+        x.setAttribute("aria-label", "Hazır mesajı sil");
+        x.addEventListener("click", function () {
+          state.templates = state.templates.filter(function (t) { return t.id !== tp.id; });
+          if (selTpl === tp.id) selTpl = null;
+          persist(); renderTpls();
+        });
+        row.appendChild(x);
+      }
+      box.appendChild(row);
+    });
+    if (!state.templates.length) box.appendChild(el("p", "note", "Hazır mesaj yok. Aşağıya yazıp kaydedebilirsin."));
+    $("delMode").textContent = delMode ? "Bitti" : "Düzenle";
+  }
+  function refreshGo() {
+    var text = $("msg").value.trim();
+    var sel = state.sel.filter(function (n) { return find(n); });
+    var done = sel.filter(function (n) { return state.done[n]; }).length;
+    var next = null;
+    for (var i = 0; i < sel.length; i++) if (!state.done[sel[i]]) { next = sel[i]; break; }
+    var go = $("go"), label, href = "#", enabled = false;
+    curNext = null;
+    if (!sel.length) label = "Alıcı seç";
+    else if (!text) label = "Mesaj yaz ya da seç";
+    else if (!next) label = "Hepsi açıldı";
+    else {
+      var e = find(next);
+      curNext = e; enabled = true;
+      label = (sel.length > 1 ? "Sıradaki: " : "WhatsApp'ta aç: ") + (e.name || fmt(e.n));
+      href = link(e.n, personalize(text, e.name));
+    }
+    go.textContent = label;
+    go.setAttribute("href", href);
+    go.setAttribute("aria-disabled", enabled ? "false" : "true");
+    $("prog").textContent = sel.length > 1 ? done + " / " + sel.length + " açıldı" : "";
+    $("resetRound").hidden = !done;
+    $("selCnt").textContent = sel.length ? sel.length + " seçili" : "";
+  }
+  function record(d, name, text) {
+    var e = find(d), now = Date.now();
+    if (!e) { e = { n: d, name: "", count: 0, first: now }; state.archive.unshift(e); }
+    e.count = (e.count || 0) + 1;
+    e.last = now;
+    e.text = String(text || "").slice(0, 100);
+    if (name) e.name = name.slice(0, 60);
+    persist();
+  }
+
+  /* ---------- numaralar sekmesi ---------- */
+  function renderRecords() {
+    var box = $("recs");
+    box.textContent = "";
+    $("cnt").textContent = state.archive.length ? state.archive.length : "";
+    var rows = visibleRecords($("q2").value);
+    if (!rows.length) {
+      box.appendChild(el("div", "empty", state.archive.length ? "Aramanla eşleşen kayıt yok." : "Henüz kayıt yok. Yukarıdan numara ekle."));
+      return;
+    }
+    rows.forEach(function (e) {
+      var row = el("div", "q");
+      var inp = document.createElement("input");
+      inp.type = "text"; inp.maxLength = 60; inp.value = e.name || "";
+      inp.placeholder = "İsim ekle";
+      inp.setAttribute("aria-label", "İsim: " + fmt(e.n));
+      inp.addEventListener("change", function () {
+        e.name = inp.value.trim().slice(0, 60);
+        persist(); renderRecipients(); refreshGo();
+      });
+      row.appendChild(inp);
+      var del = el("button", "del", armed === e.n ? "Silinsin mi?" : "Sil");
+      del.type = "button";
+      del.addEventListener("click", function () {
+        if (armed === e.n) {
+          state.archive = state.archive.filter(function (x) { return x.n !== e.n; });
+          state.sel = state.sel.filter(function (n) { return n !== e.n; });
+          delete state.done[e.n];
+          armed = null; persist(); renderAll();
+        } else {
+          armed = e.n; renderRecords();
+          setTimeout(function () { if (armed === e.n) { armed = null; renderRecords(); } }, 3500);
+        }
+      });
+      row.appendChild(del);
+      row.appendChild(el("div", "num", fmt(e.n) + (e.count ? " · son " + when(e.last) + ", " + e.count + " kez" : " · henüz açılmadı")));
+      box.appendChild(row);
+    });
+  }
+
+  function show(which) {
+    var send = which === "send";
+    $("viewSend").hidden = !send;
+    $("viewNums").hidden = send;
+    $("tabSend").setAttribute("aria-selected", send ? "true" : "false");
+    $("tabNums").setAttribute("aria-selected", send ? "false" : "true");
+    renderAll();
+  }
+  function renderAll() { renderTpls(); renderRecipients(); renderRecords(); refreshGo(); }
+
+  /* ---------- olaylar ---------- */
+  $("tabSend").addEventListener("click", function () { show("send"); });
+  $("tabNums").addEventListener("click", function () { show("nums"); });
+
+  $("addBtn").addEventListener("click", function () {
+    if (addNumbers($("add").value, true, $("addInfo"))) $("add").value = "";
+  });
+  $("add").addEventListener("paste", function () {
+    setTimeout(function () { if (addNumbers($("add").value, true, $("addInfo"))) $("add").value = ""; }, 30);
+  });
+  $("addBtn2").addEventListener("click", function () {
+    if (addNumbers($("add2").value, false, $("addInfo2"))) $("add2").value = "";
+  });
+  $("copyBtn").addEventListener("click", function () {
+    var info = $("addInfo2");
+    var txt = state.archive.map(function (e) { return "+" + e.n + (e.name ? ", " + e.name : ""); }).join("\n");
+    if (!txt) { info.textContent = "Kopyalanacak kayıt yok."; info.className = "hint bad"; return; }
+    var ok = function () {
+      info.textContent = state.archive.length + " numara kopyalandı. Başka bir cihazda 'Numara ekle' kutusuna yapıştırırsan geri gelir.";
+      info.className = "hint";
+    };
+    var fail = function () { info.textContent = "Bu tarayıcıda kopyalama çalışmadı."; info.className = "hint bad"; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fail);
+    else fail();
+  });
+  $("q").addEventListener("input", renderRecipients);
+  $("q2").addEventListener("input", renderRecords);
+
+  $("selAll").addEventListener("click", function () {
+    visibleRecords($("q").value).forEach(function (e) {
+      if (state.sel.indexOf(e.n) < 0) state.sel.push(e.n);
+      delete state.done[e.n];
+    });
+    persist(); renderRecipients(); refreshGo();
+  });
+  $("selNone").addEventListener("click", function () {
+    state.sel = []; state.done = {};
+    persist(); renderRecipients(); refreshGo();
+  });
+  $("resetRound").addEventListener("click", function () {
+    state.done = {};
+    persist(); renderRecipients(); refreshGo();
+  });
+
+  $("msg").addEventListener("input", function () {
+    var t = $("msg").value;
+    var hit = state.templates.filter(function (x) { return x.t === t; })[0];
+    var nid = hit ? hit.id : null;
+    if (nid !== selTpl) { selTpl = nid; renderTpls(); }
+    refreshGo();
+  });
+  $("delMode").addEventListener("click", function () { delMode = !delMode; renderTpls(); });
+  $("saveTpl").addEventListener("click", function () {
+    var t = $("msg").value.trim();
+    if (!t) return;
+    var dup = state.templates.filter(function (x) { return x.t === t; })[0];
+    if (dup) { selTpl = dup.id; }
+    else {
+      var id = "t" + Date.now();
+      state.templates = state.templates.concat([{ id: id, t: t.slice(0, 500) }]).slice(-30);
+      selTpl = id; persist();
+    }
+    renderTpls();
+  });
+
+  $("go").addEventListener("click", function (ev) {
+    var e = curNext;
+    if (!e) { ev.preventDefault(); return; }
+    var text = personalize($("msg").value.trim(), e.name);
+    state.done[e.n] = Date.now();
+    record(e.n, e.name, text);
+    setTimeout(renderAll, 80);
+  });
+
+  loadLocal();
+  renderAll();
+})();
+</script>
+</body>
+</html>
